@@ -22,12 +22,32 @@ jobs:
         run: uv sync --frozen
 
       - name: Check lint rules
-        run: uv run ruff check --output-format=github .
+        # The security rules run in the security job.
+        run: uv run ruff check --extend-ignore S --output-format=github .
 
       - name: Check formatting
         # Report formatting problems even when the lint step has already failed.
         if: success() || failure()
         run: uv run ruff format --check --diff .
+
+  sast:
+    # GitHub has no "latest" label for ARM; this matches the current ubuntu-latest (26.04).
+    runs-on: ubuntu-26.04-arm
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          # Same uv as the Dockerfile.
+          version: "0.13.7"
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Security scan
+        # Ruff's port of Bandit; tests may use assert (see pyproject.toml).
+        run: uv run ruff check --select S --output-format=github .
 
   test:
     # GitHub has no "latest" label for ARM; this matches the current ubuntu-latest (26.04).

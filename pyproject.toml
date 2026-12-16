@@ -39,6 +39,12 @@ fail_under = 95
 [tool.ruff]
 line-length = 120
 
+[tool.ruff.lint]
+# Security checks (flake8-bandit) on top of Ruff's defaults.
+extend-select = ["S"]
+
 [tool.ruff.lint.per-file-ignores]
 # Model modules are imported only so their tables are registered for autogenerate.
 "src/basic_rest_api/migrations/env.py" = ["F401"]
+# pytest checks results with assert.
+"tests/**" = ["S101"]
