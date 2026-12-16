@@ -9,6 +9,7 @@ from sqlalchemy import create_engine
 
 # Import every model module so autogenerate sees all tables.
 import basic_rest_api.customer.models
+import basic_rest_api.product.models
 from basic_rest_api.database import Base, UTCDateTime
 
 DB_URL = os.environ["API_DATABASE_URL"]
