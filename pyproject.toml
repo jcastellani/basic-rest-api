@@ -22,4 +22,13 @@ module-name = "basic_rest_api"
 dev = [
     "httpx2>=2.18.1",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
 ]
+
+[tool.coverage.run]
+source = ["basic_rest_api"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
