@@ -48,6 +48,7 @@ jobs:
   test:
     # GitHub has no "latest" label for ARM; this matches the current ubuntu-latest (26.04).
     runs-on: ubuntu-26.04-arm
+    needs: [lint, sast]
 
     services:
       # Throwaway server for tests/test_migrations.py, which creates its own databases on it.
@@ -89,6 +90,7 @@ jobs:
   docker:
     # GitHub has no "latest" label for ARM; this matches the current ubuntu-latest (26.04).
     runs-on: ubuntu-26.04-arm
+    needs: test
 
     # .env isn't committed, so the variables docker-compose.yaml needs are set here.
     env:
@@ -122,6 +124,7 @@ jobs:
         run: docker compose down --volumes
 
       - name: Scan image for vulnerabilities
+        id: dast
         # Runs whenever the image built, so findings are reported even if the stack failed.
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         # Trivy's own image pinned by digest, rather than trivy-action, whose tags were hijacked in March 2026
