@@ -1,0 +1,20 @@
+# Secrets: Compose passes these values in at runtime, so they never belong in an image.
+.env
+.env.*
+
+# Local environment and tooling
+.venv/
+.idea/
+.git/
+.gitignore
+.ruff_cache/
+**/__pycache__/
+**/*.py[cod]
+**/.DS_Store
+
+# Container build files
+Dockerfile
+.dockerignore
+docker-compose.yaml
+
+tests/
