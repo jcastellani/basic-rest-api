@@ -7,12 +7,13 @@ on:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    # GitHub has no "latest" label for ARM; this matches the current ubuntu-latest (26.04).
+    runs-on: ubuntu-26.04-arm
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           # Same uv as the Dockerfile.
           version: "0.13.7"
@@ -29,7 +30,8 @@ jobs:
         run: uv run ruff format --check --diff .
 
   test:
-    runs-on: ubuntu-latest
+    # GitHub has no "latest" label for ARM; this matches the current ubuntu-latest (26.04).
+    runs-on: ubuntu-26.04-arm
 
     services:
       # Throwaway server for tests/test_migrations.py, which creates its own databases on it.
@@ -51,9 +53,9 @@ jobs:
       TEST_POSTGRES_URL: postgresql+psycopg://test:test@localhost:5432/test
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           # Same uv as the Dockerfile.
           version: "0.13.7"
