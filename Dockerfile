@@ -1,10 +1,11 @@
-ARG PYTHON_BASE_IMAGE="python:3.15-slim"
+# Images are named in FROM lines so Dependabot can find and update them.
+FROM ghcr.io/astral-sh/uv:0.13.7 AS uv
 
-FROM ${PYTHON_BASE_IMAGE}
+FROM python:3.15-slim
 LABEL authors="Jonathan Castellani"
 
 
-COPY --from=ghcr.io/astral-sh/uv:0.13.7 /uv /uvx /bin/
+COPY --from=uv /uv /uvx /bin/
 
 ENV VIRTUAL_ENV=/app/.venv
 ENV PATH="/app/.venv/bin:${PATH}"
