@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -13,11 +13,12 @@ from basic_rest_api.customer.schemas import (
     CustomerUpdate,
 )
 from basic_rest_api.database import get_session
-from basic_rest_api.fields import Id
 
 router = APIRouter(prefix="/customers", tags=["customers"])
 
 SessionDep = Annotated[Session, Depends(get_session)]
+# Ids start at 1, so anything lower is rejected before it reaches the database.
+Id = Annotated[int, Path(gt=0)]
 
 
 def _get_or_404(session: Session, customer_id: int) -> Customer:
