@@ -33,6 +33,8 @@ branch = true
 [tool.coverage.report]
 show_missing = true
 skip_covered = false
+# Currently 99%: tests replace the app's engine and get_session, so those lines in database.py never run.
+fail_under = 95
 
 [tool.ruff]
 line-length = 120
