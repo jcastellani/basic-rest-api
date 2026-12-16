@@ -1,0 +1,65 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          # Same uv as the Dockerfile.
+          version: "0.13.7"
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Check lint rules
+        run: uv run ruff check --output-format=github .
+
+      - name: Check formatting
+        # Report formatting problems even when the lint step has already failed.
+        if: success() || failure()
+        run: uv run ruff format --check --diff .
+
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      # Throwaway server for tests/test_migrations.py, which creates its own databases on it.
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test -d test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      TEST_POSTGRES_URL: postgresql+psycopg://test:test@localhost:5432/test
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          # Same uv as the Dockerfile.
+          version: "0.13.7"
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Run tests
+        run: uv run pytest --cov -W error::Warning
