@@ -13,10 +13,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Installs the uv version from required-version in pyproject.toml.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          # Same uv as the Dockerfile.
-          version: "0.13.7"
 
       - name: Install dependencies
         run: uv sync --frozen
@@ -37,10 +35,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Installs the uv version from required-version in pyproject.toml.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          # Same uv as the Dockerfile.
-          version: "0.13.7"
 
       - name: Install dependencies
         run: uv sync --frozen
@@ -75,10 +71,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Installs the uv version from required-version in pyproject.toml.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          # Same uv as the Dockerfile.
-          version: "0.13.7"
 
       - name: Install dependencies
         run: uv sync --frozen
@@ -91,3 +85,36 @@ jobs:
         run: |
           uv run coverage report --format=markdown --fail-under=0 >> "$GITHUB_STEP_SUMMARY"
           uv run coverage report
+
+  docker:
+    # GitHub has no "latest" label for ARM; this matches the current ubuntu-latest (26.04).
+    runs-on: ubuntu-26.04-arm
+
+    # .env isn't committed, so the variables docker-compose.yaml needs are set here.
+    env:
+      API_IMAGE: basic-rest-api:ci
+      POSTGRES_IMAGE: postgres:18-alpine
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: test
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build image
+        run: docker build --tag "$API_IMAGE" .
+
+      - name: Start stack
+        # Waits for the migrations to finish and the API and database to pass their healthchecks.
+        run: docker compose up --no-build --wait --wait-timeout 120
+
+      - name: Check API
+        run: curl --fail --silent --show-error http://127.0.0.1:8000/health
+
+      - name: Show logs
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop stack
+        if: always()
+        run: docker compose down --volumes
