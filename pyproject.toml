@@ -6,7 +6,8 @@ dependencies = [
     "alembic>=1.20.1",
     "fastapi>=0.168.1",
     "psycopg[binary]>=3.3.10",
-    "pydantic-extra-types>=2.11.1",
+    "pydantic-extra-types[phonenumbers]>=2.11.1",
+    "pydantic[email]>=2.14.4",
     "uvicorn>=0.57.0",
 ]
 
@@ -16,3 +17,9 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-name = "basic_rest_api"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.1",
+    "pytest>=9.2.0",
+]
