@@ -1,9 +1,13 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Index, Integer, String, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from basic_rest_api.database import Base, UTCDateTime, utcnow
+
+if TYPE_CHECKING:
+    from basic_rest_api.order.models import Order
 
 
 class Customer(Base):
@@ -21,8 +25,8 @@ class Customer(Base):
         UTCDateTime, default=utcnow, onupdate=utcnow
     )
 
-    # # No delete cascade: the database refuses to delete a customer who has orders.
-    # orders: Mapped[list[Order]] = relationship(back_populates="customer", passive_deletes="all")
+    # No delete cascade: the database refuses to delete a customer who has orders.
+    orders: Mapped[list[Order]] = relationship(back_populates="customer", passive_deletes="all")
 
 
 # Case-insensitive uniqueness, while keeping the address as entered.

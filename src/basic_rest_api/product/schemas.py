@@ -3,11 +3,12 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from basic_rest_api.fields import Money
+
 # Limits match the column sizes in product/models.py.
 Name = Annotated[str, Field(min_length=1, max_length=50)]
 Description = Annotated[str, Field(max_length=255)]
-# Python's JSON parser accepts Infinity and NaN; neither is a price.
-Price = Annotated[float, Field(ge=0, allow_inf_nan=False)]
+Price = Annotated[Money, Field(ge=0)]
 
 
 class ProductBase(BaseModel):

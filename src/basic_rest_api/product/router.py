@@ -1,11 +1,12 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from basic_rest_api.database import get_session
+from basic_rest_api.fields import Id
 from basic_rest_api.product.models import Product
 from basic_rest_api.product.schemas import (
     ProductCreate,
@@ -18,8 +19,6 @@ router = APIRouter(prefix="/products", tags=["products"])
 
 SessionDep = Annotated[Session, Depends(get_session)]
 
-# Ids start at 1, so anything lower is rejected before it reaches the database.
-Id = Annotated[int, Path(gt=0)]
 
 def _get_or_404(session: Session, product_id: int) -> Product:
     product = session.get(Product, product_id)

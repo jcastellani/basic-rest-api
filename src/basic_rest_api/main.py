@@ -9,6 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from basic_rest_api.customer.router import router as customer_router
+from basic_rest_api.order.router import router as order_router
 from basic_rest_api.product.router import router as product_router
 
 
@@ -20,6 +21,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="Basic REST API", version="0.1.0", lifespan=lifespan)
 app.include_router(customer_router)
 app.include_router(product_router)
+app.include_router(order_router)
 
 
 def _json_safe(value: Any) -> Any:
