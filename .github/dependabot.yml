@@ -1,0 +1,32 @@
+version: 2
+
+updates:
+  # Keeps the commit-pinned actions in .github/workflows up to date, including their version comments.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # One PR for all action updates instead of one per action.
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # Python packages in pyproject.toml and uv.lock.
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    # Minor and patch updates share a PR; each major update gets its own, as it may need code changes.
+    groups:
+      python-minor-and-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # Images in the Dockerfile's FROM lines (Python and uv).
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      docker:
+        patterns: ["*"]
