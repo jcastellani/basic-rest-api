@@ -11,8 +11,11 @@ ENV VIRTUAL_ENV=/app/.venv
 ENV PATH="/app/.venv/bin:${PATH}"
 
 USER root
+# uv installs the app's dependencies, so the base image's pip is never used. Removing it also removes the
+# packages it vendors, which scanners flag (e.g. setuptools for CVE-2025-47273).
 RUN apt-get update && \
     apt-get -y upgrade && \
+    python -m pip uninstall --yes --root-user-action=ignore pip && \
     adduser --uid 1000 --disabled-password --comment "Rest API runtime user" api && \
     rm -rf /var/lib/apt/lists/*
 
