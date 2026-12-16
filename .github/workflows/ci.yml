@@ -1,4 +1,4 @@
-name: Tests
+name: CI
 
 on:
   push:
@@ -22,7 +22,7 @@ jobs:
         run: uv sync --frozen
 
       - name: Check lint rules
-        # The security rules run in the security job.
+        # The security rules run in the sast job.
         run: uv run ruff check --extend-ignore S --output-format=github .
 
       - name: Check formatting
