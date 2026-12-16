@@ -92,7 +92,8 @@ jobs:
 
     # .env isn't committed, so the variables docker-compose.yaml needs are set here.
     env:
-      API_IMAGE: basic-rest-api:ci
+      # Tagged with the commit being tested. For a PR, github.sha is a temporary merge commit, so use the PR's head.
+      API_IMAGE: basic-rest-api:${{ github.event.pull_request.head.sha || github.sha }}
       POSTGRES_IMAGE: postgres:18-alpine
       POSTGRES_USER: test
       POSTGRES_PASSWORD: test
@@ -102,6 +103,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build image
+        id: build
         run: docker build --tag "$API_IMAGE" .
 
       - name: Start stack
@@ -118,3 +120,13 @@ jobs:
       - name: Stop stack
         if: always()
         run: docker compose down --volumes
+
+      - name: Scan image for vulnerabilities
+        # Runs whenever the image built, so findings are reported even if the stack failed.
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        # Trivy's own image pinned by digest, rather than trivy-action, whose tags were hijacked in March 2026
+        # (GHSA-69fq-xp46-6x23). Fails on high or critical vulnerabilities that have a fix available.
+        run: >-
+          docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock
+          ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+          image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress "$API_IMAGE"
