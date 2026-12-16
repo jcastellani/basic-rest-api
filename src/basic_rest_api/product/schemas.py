@@ -11,6 +11,8 @@ Price = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 
 
 class ProductBase(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     name: Name
     description: Description
     price: Price
@@ -26,6 +28,8 @@ class ProductUpdate(ProductBase):
 
 
 class ProductPatch(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     name: Name | None = None
     description: Description | None = None
     price: Price | None = None
@@ -49,4 +53,4 @@ class ProductRead(ProductBase):
     created_time: datetime
     last_modified_time: datetime
 
-    model_config = ConfigDict(from_attributes=True, str_strip_whitespace=True)
+    model_config = ConfigDict(from_attributes=True)

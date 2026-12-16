@@ -6,8 +6,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from basic_rest_api.database import Base, UTCDateTime, utcnow
 
-if TYPE_CHECKING:
-    from basic_rest_api.order.item.models import OrderItem
+# if TYPE_CHECKING:
+#     from basic_rest_api.order.item.models import OrderItem
 
 
 class Product(Base):
@@ -25,7 +25,7 @@ class Product(Base):
         UTCDateTime, default=utcnow, onupdate=utcnow
     )
 
-    # No delete cascade: the database refuses to delete a product that has been ordered.
-    order_items: Mapped[list[OrderItem]] = relationship(
-        back_populates="product", passive_deletes="all"
-    )
+    # # No delete cascade: the database refuses to delete a product that has been ordered.
+    # order_items: Mapped[list[OrderItem]] = relationship(
+    #     back_populates="product", passive_deletes="all"
+    # )
