@@ -18,7 +18,7 @@ RUN apt-get update && \
 WORKDIR /app
 RUN chown -R api:api /app
 USER api
-COPY --chown=api:api --chmod=0744 pyproject.toml uv.lock ./
+COPY --chown=api:api --chmod=0744 pyproject.toml uv.lock alembic.ini ./
 COPY --chown=api:api --chmod=0744 ./src/ ./src/
 RUN uv sync --frozen --no-cache --no-dev
 
