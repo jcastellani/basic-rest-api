@@ -6,14 +6,13 @@ os.environ.setdefault("API_DATABASE_URL", "sqlite://")
 from collections.abc import Iterator
 
 import pytest
-from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from basic_rest_api.customer.router import router as customer_router
 from basic_rest_api.database import Base, get_session
+from basic_rest_api.main import app
 
 
 @pytest.fixture
@@ -41,9 +40,7 @@ def session(session_factory: sessionmaker[Session]) -> Iterator[Session]:
 
 @pytest.fixture
 def client(session_factory: sessionmaker[Session]) -> Iterator[TestClient]:
-    app = FastAPI()
-    app.include_router(customer_router)
-
+    # The real app, so tests also cover its routers and exception handlers.
     def override_get_session() -> Iterator[Session]:
         with session_factory() as session:
             yield session
@@ -51,3 +48,4 @@ def client(session_factory: sessionmaker[Session]) -> Iterator[TestClient]:
     app.dependency_overrides[get_session] = override_get_session
     with TestClient(app) as client:
         yield client
+    app.dependency_overrides.clear()
