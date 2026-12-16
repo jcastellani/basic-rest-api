@@ -23,15 +23,9 @@ class Product(Base):
     is_available: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
     created_time: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
-    last_modified_time: Mapped[datetime] = mapped_column(
-        UTCDateTime, default=utcnow, onupdate=utcnow
-    )
+    last_modified_time: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
 
     # No delete cascade: the database refuses to delete a product that has been ordered.
-    order_items: Mapped[list[OrderItem]] = relationship(
-        back_populates="product", passive_deletes="all"
-    )
+    order_items: Mapped[list[OrderItem]] = relationship(back_populates="product", passive_deletes="all")
     # Read-only shortcut through the order items.
-    orders: Mapped[list[Order]] = relationship(
-        secondary="order_items", order_by="Order.id", viewonly=True
-    )
+    orders: Mapped[list[Order]] = relationship(secondary="order_items", order_by="Order.id", viewonly=True)

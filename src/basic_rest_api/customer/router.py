@@ -27,9 +27,7 @@ def _get_or_404(session: Session, customer_id: int) -> Customer:
     return customer
 
 
-def _commit(
-    session: Session, conflict_detail: str = "A customer with that email address already exists"
-) -> None:
+def _commit(session: Session, conflict_detail: str = "A customer with that email address already exists") -> None:
     try:
         session.commit()
     except IntegrityError as err:

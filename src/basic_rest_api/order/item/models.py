@@ -23,9 +23,7 @@ class OrderItem(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     order_id: Mapped[int] = mapped_column(ForeignKey("orders.id", ondelete="CASCADE"), index=True)
     # RESTRICT: a product that has been ordered can't be deleted.
-    product_id: Mapped[int] = mapped_column(
-        ForeignKey("products.id", ondelete="RESTRICT"), index=True
-    )
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id", ondelete="RESTRICT"), index=True)
     quantity: Mapped[int] = mapped_column(Integer)
     # Copied from the product when ordered, so later price changes don't rewrite history.
     unit_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))

@@ -18,9 +18,7 @@ from basic_rest_api.main import app
 @pytest.fixture
 def engine() -> Iterator[Engine]:
     # One shared in-memory connection, so every session in a test sees the same database.
-    engine = create_engine(
-        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
-    )
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     event.listen(engine, "connect", lambda conn, _: conn.execute("PRAGMA foreign_keys=ON"))
     Base.metadata.create_all(engine)
     yield engine

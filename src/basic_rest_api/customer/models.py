@@ -21,9 +21,7 @@ class Customer(Base):
     phone_number: Mapped[str | None] = mapped_column(String(50))
 
     created_time: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
-    last_modified_time: Mapped[datetime] = mapped_column(
-        UTCDateTime, default=utcnow, onupdate=utcnow
-    )
+    last_modified_time: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
 
     # No delete cascade: the database refuses to delete a customer who has orders.
     orders: Mapped[list[Order]] = relationship(back_populates="customer", passive_deletes="all")

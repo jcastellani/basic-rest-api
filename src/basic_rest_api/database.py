@@ -1,7 +1,7 @@
+import os
 import sqlite3
 from collections.abc import Iterator
 from datetime import UTC, datetime
-import os
 
 from sqlalchemy import DateTime, Dialect, MetaData, TypeDecorator, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -17,6 +17,7 @@ engine = create_engine(
 )
 
 if _is_sqlite:
+
     @event.listens_for(engine, "connect")
     def _enable_foreign_keys(dbapi_connection: sqlite3.Connection, _: object) -> None:
         dbapi_connection.execute("PRAGMA foreign_keys=ON")

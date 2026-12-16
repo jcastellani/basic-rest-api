@@ -53,9 +53,7 @@ def test_insert_assigns_defaults_and_utc_timestamps(order: Order) -> None:
     assert order.last_modified_time.tzinfo == UTC
 
 
-def test_relationships_link_both_ways(
-    order: Order, customer: Customer, products: list[Product]
-) -> None:
+def test_relationships_link_both_ways(order: Order, customer: Customer, products: list[Product]) -> None:
     item = order.items[0]
 
     assert customer.orders == [order]
@@ -84,9 +82,7 @@ def test_shortcuts_link_orders_and_products_through_items(
     assert session.get(Product, gadget.id).orders == [second]
 
 
-def test_shortcuts_follow_item_changes(
-    session: Session, order: Order, products: list[Product]
-) -> None:
+def test_shortcuts_follow_item_changes(session: Session, order: Order, products: list[Product]) -> None:
     widget, gadget = products
     order.items.clear()
     order.items.append(OrderItem(product=gadget, quantity=1, unit_price=10.0))
@@ -119,36 +115,28 @@ def test_deleting_order_deletes_its_items(session: Session, order: Order) -> Non
     assert item_count(session) == 0
 
 
-def test_customer_with_orders_cannot_be_deleted(
-    session: Session, order: Order, customer: Customer
-) -> None:
+def test_customer_with_orders_cannot_be_deleted(session: Session, order: Order, customer: Customer) -> None:
     session.delete(customer)
 
     with pytest.raises(IntegrityError):
         session.commit()
 
 
-def test_ordered_product_cannot_be_deleted(
-    session: Session, order: Order, products: list[Product]
-) -> None:
+def test_ordered_product_cannot_be_deleted(session: Session, order: Order, products: list[Product]) -> None:
     session.delete(products[0])
 
     with pytest.raises(IntegrityError):
         session.commit()
 
 
-def test_unordered_product_can_be_deleted(
-    session: Session, order: Order, products: list[Product]
-) -> None:
+def test_unordered_product_can_be_deleted(session: Session, order: Order, products: list[Product]) -> None:
     session.delete(products[1])
     session.commit()
 
     assert session.get(Product, products[1].id) is None
 
 
-def test_product_appears_once_per_order(
-    session: Session, order: Order, products: list[Product]
-) -> None:
+def test_product_appears_once_per_order(session: Session, order: Order, products: list[Product]) -> None:
     session.add(OrderItem(order_id=order.id, product_id=products[0].id, quantity=1, unit_price=1))
 
     with pytest.raises(IntegrityError):
@@ -159,11 +147,7 @@ def test_product_appears_once_per_order(
 def test_item_check_constraints(
     session: Session, order: Order, products: list[Product], quantity: int, unit_price: float
 ) -> None:
-    session.add(
-        OrderItem(
-            order_id=order.id, product_id=products[1].id, quantity=quantity, unit_price=unit_price
-        )
-    )
+    session.add(OrderItem(order_id=order.id, product_id=products[1].id, quantity=quantity, unit_price=unit_price))
 
     with pytest.raises(IntegrityError):
         session.commit()

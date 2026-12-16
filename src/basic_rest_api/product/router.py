@@ -27,9 +27,7 @@ def _get_or_404(session: Session, product_id: int) -> Product:
     return product
 
 
-def _commit(
-    session: Session, conflict_detail: str = "A product with that name already exists"
-) -> None:
+def _commit(session: Session, conflict_detail: str = "A product with that name already exists") -> None:
     try:
         session.commit()
     except IntegrityError as err:

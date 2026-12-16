@@ -35,9 +35,7 @@ def _commit(session: Session) -> None:
     except IntegrityError as err:
         # The checks below run first, so this is a race, e.g. a product deleted mid-request.
         session.rollback()
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, "The order conflicts with a concurrent change"
-        ) from err
+        raise HTTPException(status.HTTP_409_CONFLICT, "The order conflicts with a concurrent change") from err
 
 
 def _error(loc: tuple[str | int, ...], error_type: str, msg: str, value: Any) -> dict[str, Any]:
@@ -70,23 +68,16 @@ def _load_products(
     session: Session, items: list[OrderItemCreate], already_ordered: AbstractSet[int]
 ) -> dict[int, Product]:
     product_ids = {item.product_id for item in items}
-    products = {
-        product.id: product
-        for product in session.scalars(select(Product).where(Product.id.in_(product_ids)))
-    }
+    products = {product.id: product for product in session.scalars(select(Product).where(Product.id.in_(product_ids)))}
     errors = []
     for index, item in enumerate(items):
         loc = ("items", index, "product_id")
         product = products.get(item.product_id)
         if product is None:
-            errors.append(
-                _error(loc, "product_not_found", "Product does not exist", item.product_id)
-            )
+            errors.append(_error(loc, "product_not_found", "Product does not exist", item.product_id))
         # Products already on the order stay orderable even if they've since been withdrawn.
         elif not product.is_available and item.product_id not in already_ordered:
-            errors.append(
-                _error(loc, "product_unavailable", "Product is not available", item.product_id)
-            )
+            errors.append(_error(loc, "product_unavailable", "Product is not available", item.product_id))
     if errors:
         raise RequestValidationError(errors)
     return products
@@ -114,9 +105,7 @@ def _set_items(session: Session, order: Order, items: list[OrderItemCreate]) -> 
     for product_id, quantity in wanted.items():
         if product_id not in existing:
             price = products[product_id].price
-            order.items.append(
-                OrderItem(product_id=product_id, quantity=quantity, unit_price=price)
-            )
+            order.items.append(OrderItem(product_id=product_id, quantity=quantity, unit_price=price))
             changed = True
         elif existing[product_id].quantity != quantity:
             existing[product_id].quantity = quantity

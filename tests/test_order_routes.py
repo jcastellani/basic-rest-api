@@ -96,9 +96,7 @@ def test_create_copies_unit_price_from_product(
     assert items_of(body) == {widget["id"]: (1, 2.5), gadget["id"]: (2, 10.0)}
 
 
-def test_create_ignores_unit_price_from_client(
-    client: TestClient, ada: dict[str, Any], widget: dict[str, Any]
-) -> None:
+def test_create_ignores_unit_price_from_client(client: TestClient, ada: dict[str, Any], widget: dict[str, Any]) -> None:
     body = create(
         client,
         "/orders",
@@ -112,9 +110,7 @@ def test_create_ignores_unit_price_from_client(
 
 
 def test_create_rejects_unknown_customer(client: TestClient, widget: dict[str, Any]) -> None:
-    response = client.post(
-        "/orders", json={"customer_id": 999, "items": [{"product_id": widget["id"], "quantity": 1}]}
-    )
+    response = client.post("/orders", json={"customer_id": 999, "items": [{"product_id": widget["id"], "quantity": 1}]})
 
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["body", "customer_id"]
@@ -302,9 +298,7 @@ def test_replace_allows_withdrawn_product_already_on_order(
     assert response.status_code == 200
 
 
-def test_replace_rejects_unknown_customer(
-    client: TestClient, order: dict[str, Any], widget: dict[str, Any]
-) -> None:
+def test_replace_rejects_unknown_customer(client: TestClient, order: dict[str, Any], widget: dict[str, Any]) -> None:
     response = client.put(
         f"/orders/{order['id']}",
         json={"customer_id": 999, "items": [{"product_id": widget["id"], "quantity": 1}]},
@@ -385,9 +379,7 @@ def test_patch_replaces_items(
 def test_patch_items_bumps_last_modified_time(
     client: TestClient, order: dict[str, Any], widget: dict[str, Any]
 ) -> None:
-    response = client.patch(
-        f"/orders/{order['id']}", json={"items": [{"product_id": widget["id"], "quantity": 7}]}
-    )
+    response = client.patch(f"/orders/{order['id']}", json={"items": [{"product_id": widget["id"], "quantity": 7}]})
 
     assert response.json()["last_modified_time"] > order["last_modified_time"]
 
@@ -395,9 +387,7 @@ def test_patch_items_bumps_last_modified_time(
 def test_patch_with_same_items_leaves_last_modified_time(
     client: TestClient, order: dict[str, Any], widget: dict[str, Any]
 ) -> None:
-    response = client.patch(
-        f"/orders/{order['id']}", json={"items": [{"product_id": widget["id"], "quantity": 3}]}
-    )
+    response = client.patch(f"/orders/{order['id']}", json={"items": [{"product_id": widget["id"], "quantity": 3}]})
 
     assert response.json()["last_modified_time"] == order["last_modified_time"]
 
@@ -414,17 +404,13 @@ def test_patch_rejects_unavailable_new_product(
 ) -> None:
     client.patch(f"/products/{gadget['id']}", json={"is_available": False})
 
-    response = client.patch(
-        f"/orders/{order['id']}", json={"items": [{"product_id": gadget["id"], "quantity": 1}]}
-    )
+    response = client.patch(f"/orders/{order['id']}", json={"items": [{"product_id": gadget["id"], "quantity": 1}]})
 
     assert response.status_code == 422
     assert error_types(response) == ["product_unavailable"]
 
 
-def test_failed_patch_changes_nothing(
-    client: TestClient, order: dict[str, Any], grace: dict[str, Any]
-) -> None:
+def test_failed_patch_changes_nothing(client: TestClient, order: dict[str, Any], grace: dict[str, Any]) -> None:
     client.patch(
         f"/orders/{order['id']}",
         json={"customer_id": grace["id"], "items": [{"product_id": 999, "quantity": 1}]},
@@ -454,18 +440,14 @@ def test_delete_removes_order_and_frees_product(
     assert client.delete(f"/products/{widget['id']}").status_code == 204
 
 
-def test_customer_with_orders_cannot_be_deleted(
-    client: TestClient, order: dict[str, Any], ada: dict[str, Any]
-) -> None:
+def test_customer_with_orders_cannot_be_deleted(client: TestClient, order: dict[str, Any], ada: dict[str, Any]) -> None:
     response = client.delete(f"/customers/{ada['id']}")
 
     assert response.status_code == 409
     assert response.json() == {"detail": "Customer has orders and can't be deleted"}
 
 
-def test_ordered_product_cannot_be_deleted(
-    client: TestClient, order: dict[str, Any], widget: dict[str, Any]
-) -> None:
+def test_ordered_product_cannot_be_deleted(client: TestClient, order: dict[str, Any], widget: dict[str, Any]) -> None:
     response = client.delete(f"/products/{widget['id']}")
 
     assert response.status_code == 409

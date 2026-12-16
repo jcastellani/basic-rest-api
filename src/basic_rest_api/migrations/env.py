@@ -1,6 +1,6 @@
+import os
 from logging.config import fileConfig
 from typing import Any, Literal
-import os
 
 import sqlalchemy as sa
 from alembic import context
