@@ -15,6 +15,11 @@ dependencies = [
 requires = ["uv_build>=0.13.7,<0.14"]
 build-backend = "uv_build"
 
+[tool.uv]
+# The one place the uv version is set: setup-uv in CI reads it, and uv refuses to run with any other version.
+# Keep it in step with the uv image in the Dockerfile, or the image build fails.
+required-version = "==0.13.7"
+
 [tool.uv.build-backend]
 module-name = "basic_rest_api"
 
