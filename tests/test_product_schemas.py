@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from decimal import Decimal
 
 import pytest
 from pydantic import ValidationError
@@ -17,7 +18,25 @@ VALID = {
 def test_create_accepts_valid_data() -> None:
     product = ProductCreate(**VALID)
 
-    assert product.model_dump() == VALID
+    assert product.model_dump() == VALID | {"price": Decimal("9.99")}
+
+
+def test_price_is_exact_decimal() -> None:
+    product = ProductCreate(**VALID | {"price": 0.1})
+
+    assert product.price == Decimal("0.1")
+    assert product.price + Decimal("0.2") == Decimal("0.3")
+
+
+def test_price_accepts_string_and_largest_value() -> None:
+    assert ProductCreate(**VALID | {"price": "12.50"}).price == Decimal("12.50")
+    assert ProductCreate(**VALID | {"price": "99999999.99"}).price == Decimal("99999999.99")
+
+
+def test_price_is_sent_as_json_number() -> None:
+    product = ProductCreate(**VALID | {"price": "12.50"})
+
+    assert '"price":12.5' in product.model_dump_json()
 
 
 def test_create_strips_whitespace() -> None:
@@ -52,6 +71,9 @@ def test_create_accepts_values_at_max_length() -> None:
         ("price", float("inf")),
         ("price", float("nan")),
         ("price", "cheap"),
+        ("price", "Infinity"),
+        ("price", 9.999),
+        ("price", "100000000.00"),
         ("is_available", "maybe"),
     ],
 )

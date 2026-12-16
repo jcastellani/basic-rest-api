@@ -175,6 +175,6 @@ def test_missing_product_returns_404(client: TestClient, method: str, body: dict
     assert response.json() == {"detail": "Product not found"}
 
 
-@pytest.mark.parametrize("product_id", ["0", "-1", "abc"])
+@pytest.mark.parametrize("product_id", ["0", "-1", "abc", "2147483648"])
 def test_invalid_id_returns_422(client: TestClient, product_id: str) -> None:
     assert client.get(f"/products/{product_id}").status_code == 422

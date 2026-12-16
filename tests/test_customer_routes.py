@@ -178,6 +178,6 @@ def test_missing_customer_returns_404(client: TestClient, method: str, body: dic
     assert response.json() == {"detail": "Customer not found"}
 
 
-@pytest.mark.parametrize("customer_id", ["0", "-1", "abc"])
+@pytest.mark.parametrize("customer_id", ["0", "-1", "abc", "2147483648"])
 def test_invalid_id_returns_422(client: TestClient, customer_id: str) -> None:
     assert client.get(f"/customers/{customer_id}").status_code == 422
