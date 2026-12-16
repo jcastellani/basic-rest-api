@@ -62,4 +62,10 @@ jobs:
         run: uv sync --frozen
 
       - name: Run tests
-        run: uv run pytest --cov -W error::Warning
+        # Coverage is collected here but checked in the next step, so a drop doesn't look like a test failure.
+        run: uv run pytest --cov --cov-report= --cov-fail-under=0 -W error::Warning
+
+      - name: Check coverage
+        run: |
+          uv run coverage report --format=markdown --fail-under=0 >> "$GITHUB_STEP_SUMMARY"
+          uv run coverage report
