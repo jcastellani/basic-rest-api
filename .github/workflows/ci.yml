@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, development]
+    branches: [main, test, development]
   pull_request:
 
 jobs:
@@ -139,11 +139,12 @@ jobs:
           ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
           image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress "$API_IMAGE"
 
-      # Publishing only happens for main and development, and only once every earlier step (and job) has passed.
+      # Publishing only happens when a merge lands on main, test or development (PR runs never publish), and only
+      # once every earlier step (and job) has passed.
       - name: Configure AWS credentials
         if: >-
           github.event_name == 'push' &&
-          (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/development')
+          contains(fromJSON('["refs/heads/main", "refs/heads/test", "refs/heads/development"]'), github.ref)
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
@@ -152,21 +153,37 @@ jobs:
       - name: Push image to ECR
         if: >-
           github.event_name == 'push' &&
-          (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/development')
+          contains(fromJSON('["refs/heads/main", "refs/heads/test", "refs/heads/development"]'), github.ref)
         env:
           ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
         run: |
           : "${ECR_REPOSITORY:?Set the ECR_REPOSITORY repository variable}"
           registry="$(aws sts get-caller-identity --query Account --output text).dkr.ecr.${AWS_REGION}.amazonaws.com"
           aws ecr get-login-password | docker login --username AWS --password-stdin "$registry"
-          # Same tag as the tested image: the commit hash.
-          tag="${API_IMAGE#*:}"
-          target="$registry/$ECR_REPOSITORY:$tag"
-          # Both branches can point at the same commit, and an immutable tag can't be pushed twice.
-          if aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids imageTag="$tag" >/dev/null 2>&1; then
-            echo "\`$target\` is already in ECR; nothing to push" >> "$GITHUB_STEP_SUMMARY"
+          repo="$registry/$ECR_REPOSITORY"
+          # Two tags: the commit hash (as on the tested image), and the branch, which moves to each new commit.
+          commit_tag="${API_IMAGE#*:}"
+          branch_tag="$(printf '%s' "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9_.-' '-')"
+
+          # Several branches can point at the same commit, and an immutable tag can't be pushed twice. So if the
+          # commit is already in ECR, move the branch tag to that image instead of pushing a rebuilt copy.
+          existing="$(aws ecr batch-get-image --repository-name "$ECR_REPOSITORY" --image-ids imageTag="$commit_tag" \
+            --accepted-media-types application/vnd.oci.image.index.v1+json application/vnd.oci.image.manifest.v1+json \
+              application/vnd.docker.distribution.manifest.list.v2+json application/vnd.docker.distribution.manifest.v2+json \
+            --output json | jq -c '.images[0] // empty')"
+          if [ -n "$existing" ]; then
+            if ! error="$(aws ecr put-image --repository-name "$ECR_REPOSITORY" --image-tag "$branch_tag" \
+                --image-manifest "$(jq -r .imageManifest <<<"$existing")" \
+                --image-manifest-media-type "$(jq -r .imageManifestMediaType <<<"$existing")" 2>&1 >/dev/null)"; then
+              # Already tagged, e.g. when a run is retried.
+              grep -q ImageAlreadyExistsException <<<"$error" || { echo "$error" >&2; exit 1; }
+            fi
+            echo "\`$repo:$commit_tag\` was already in ECR; tagged it \`$branch_tag\`" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          docker tag "$API_IMAGE" "$target"
-          docker push "$target"
-          echo "Pushed \`$target\`" >> "$GITHUB_STEP_SUMMARY"
+
+          for tag in "$commit_tag" "$branch_tag"; do
+            docker tag "$API_IMAGE" "$repo:$tag"
+            docker push "$repo:$tag"
+          done
+          echo "Pushed \`$repo:$commit_tag\` and \`$repo:$branch_tag\`" >> "$GITHUB_STEP_SUMMARY"
